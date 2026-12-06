@@ -55,8 +55,8 @@ jobs:
           for i in $(seq 60); do curl -s -o /dev/null http://localhost:3000/robots.txt && break; sleep 1; done
           mkdir -p stats
           base="http://localhost:3000/api"
-          curl -fsS "$base/card?username=$USERNAME&theme=tokyonight&hide=stars,commits,prs,issues,repos,hours,followers" -o stats/card.svg
-          curl -fsS "$base/sparkline?username=$USERNAME&theme=tokyonight&days=90&width=495" -o stats/sparkline.svg
+          curl -fsS "$base/card?username=$USERNAME&custom_title=My%20GitHub%20Stats&hide=stars,commits,prs,issues,repos,hours,followers" -o stats/card.svg
+          curl -fsS "$base/sparkline?username=$USERNAME&days=90&width=495" -o stats/sparkline.svg
 
       - name: Show server log on failure
         if: failure()
