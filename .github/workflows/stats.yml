@@ -1,0 +1,73 @@
+name: Stats
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stats
+
+env:
+  GHSTATS_REF: 93608ca38ab5740d4b51fc5b41f5b65a8155dacc
+  USERNAME: yelaissaoui
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # No persisted credentials: the ghstats npm install must not be able to push here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: rowkavdev/GitHub-profile-stats
+          ref: ${{ env.GHSTATS_REF }}
+          path: ghstats
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ghstats/package-lock.json
+
+      - name: Build ghstats
+        working-directory: ghstats
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          npm ci
+          npm run build
+
+      - name: Render cards
+        env:
+          GITHUB_TOKEN: ${{ secrets.GHSTATS_TOKEN }}
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          (cd ghstats && npx next start -p 3000 > ../next.log 2>&1 &)
+          for i in $(seq 60); do curl -s -o /dev/null http://localhost:3000/robots.txt && break; sleep 1; done
+          mkdir -p stats
+          base="http://localhost:3000/api"
+          curl -fsS "$base/card?username=$USERNAME&theme=tokyonight&hide=stars,commits,prs,issues,repos,hours,followers" -o stats/card.svg
+          curl -fsS "$base/sparkline?username=$USERNAME&theme=tokyonight&days=90&width=495" -o stats/sparkline.svg
+
+      - name: Show server log on failure
+        if: failure()
+        run: cat next.log || true
+
+      - name: Commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add stats
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "chore(stats): refresh cards"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
