@@ -23,7 +23,7 @@
     <g class="row" style="animation-delay:0ms">
       <svg x="25" y="60" width="16" height="16" viewBox="0 0 16 16" fill="#58a6ff"><path d="M7.998 14.5c2.832 0 5-1.98 5-4.5 0-1.463-.68-2.19-1.879-3.383l-.036-.037c-1.013-1.008-2.3-2.29-2.834-4.434-.322.256-.63.579-.864.953-.432.696-.621 1.58-.046 2.73.473.943.114 1.5-.455 1.5-.638 0-1.18-.504-1.48-1.089a3.645 3.645 0 0 1-.346-1.323 3.9 3.9 0 0 0-.6.961c-.563.767-.895 1.636-.895 2.622 0 2.52 2.168 4.5 5 4.5z"/></svg>
       <text x="50" y="72.5" class="label">Current Streak:</text>
-      <text x="350" y="72.5" class="value" text-anchor="end">1 day</text>
+      <text x="350" y="72.5" class="value" text-anchor="end">0 days</text>
       
     </g>
     <g class="row" style="animation-delay:150ms">
